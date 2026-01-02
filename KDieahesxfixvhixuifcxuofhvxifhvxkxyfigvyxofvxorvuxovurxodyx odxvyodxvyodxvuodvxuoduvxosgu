@@ -1,0 +1,134 @@
+-- Brainrot Saver v1: Global Variable Edition
+local UIS = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- SET GLOBAL VARIABLE
+_G.BrainrotKeybind = nil 
+
+-- Create ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "BrainrotSaverUI"
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+ScreenGui.ResetOnSpawn = false
+
+-- Executor Compatibility Parenting
+local parent = nil
+pcall(function() parent = game:GetService("CoreGui") end)
+if not parent then parent = LocalPlayer:WaitForChild("PlayerGui") end
+ScreenGui.Parent = parent
+
+-- Extraction Function
+local function Extract()
+    LocalPlayer:Kick("\n\n[BRAINROT SAVER]\n\nYou got saved.")
+end
+
+-- UI CREATION: SELECTOR
+local SelectorFrame = Instance.new("Frame")
+SelectorFrame.Size = UDim2.new(0, 250, 0, 150)
+SelectorFrame.Position = UDim2.new(0.5, -125, 0.4, -75)
+SelectorFrame.BackgroundColor3 = Color3.new(0, 0, 0)
+SelectorFrame.Parent = ScreenGui
+local sCorner = Instance.new("UICorner") sCorner.CornerRadius = UDim.new(0, 15) sCorner.Parent = SelectorFrame
+
+local SelectorTitle = Instance.new("TextLabel")
+SelectorTitle.Size = UDim2.new(1, 0, 0.4, 0)
+SelectorTitle.Text = "SELECT DEVICE"
+SelectorTitle.TextColor3 = Color3.new(1, 1, 1)
+SelectorTitle.BackgroundTransparency = 1
+SelectorTitle.Font = Enum.Font.GothamBold
+SelectorTitle.TextSize = 18
+SelectorTitle.Parent = SelectorFrame
+
+local PCBtn = Instance.new("TextButton")
+PCBtn.Size = UDim2.new(0.4, 0, 0.35, 0)
+PCBtn.Position = UDim2.new(0.05, 0, 0.5, 0)
+PCBtn.Text = "PC"
+PCBtn.BackgroundColor3 = Color3.new(1, 1, 1)
+PCBtn.Font = Enum.Font.GothamBold
+PCBtn.Parent = SelectorFrame
+local c1 = Instance.new("UICorner") c1.CornerRadius = UDim.new(0, 8) c1.Parent = PCBtn
+
+local MobileBtn = Instance.new("TextButton")
+MobileBtn.Size = UDim2.new(0.4, 0, 0.35, 0)
+MobileBtn.Position = UDim2.new(0.55, 0, 0.5, 0)
+MobileBtn.Text = "MOBILE"
+MobileBtn.BackgroundColor3 = Color3.new(1, 1, 1)
+MobileBtn.Font = Enum.Font.GothamBold
+MobileBtn.Parent = SelectorFrame
+local c2 = Instance.new("UICorner") c2.CornerRadius = UDim.new(0, 8) c2.Parent = MobileBtn
+
+-- MAIN UI
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 200, 0, 170)
+MainFrame.Position = UDim2.new(0.5, -100, 0.5, -85)
+MainFrame.BackgroundColor3 = Color3.new(0, 0, 0)
+MainFrame.Visible = false
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = ScreenGui
+local mc = Instance.new("UICorner") mc.CornerRadius = UDim.new(0, 15) mc.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0.3, 0)
+Title.Text = "BRAINROT SAVER v1"
+Title.TextColor3 = Color3.new(1, 1, 1)
+Title.BackgroundTransparency = 1
+Title.Font = Enum.Font.GothamBold
+Title.Parent = MainFrame
+
+local KickButton = Instance.new("TextButton")
+KickButton.Size = UDim2.new(0.8, 0, 0.25, 0)
+KickButton.Position = UDim2.new(0.1, 0, 0.35, 0)
+KickButton.BackgroundColor3 = Color3.new(1, 1, 1)
+KickButton.Text = "KICK NOW"
+KickButton.Font = Enum.Font.GothamBold
+KickButton.Parent = MainFrame
+local kc = Instance.new("UICorner") kc.CornerRadius = UDim.new(0, 8) kc.Parent = KickButton
+
+local KeybindBox = Instance.new("TextBox")
+KeybindBox.Size = UDim2.new(0.8, 0, 0.2, 0)
+KeybindBox.Position = UDim2.new(0.1, 0, 0.7, 0)
+KeybindBox.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+KeybindBox.TextColor3 = Color3.new(1, 1, 1)
+KeybindBox.PlaceholderText = "Set Key (e.g. Q)"
+KeybindBox.Text = ""
+KeybindBox.Font = Enum.Font.Gotham
+KeybindBox.Visible = false
+KeybindBox.Parent = MainFrame
+local bc = Instance.new("UICorner") bc.CornerRadius = UDim.new(0, 5) bc.Parent = KeybindBox
+
+-- BUTTON LOGIC
+KickButton.MouseButton1Down:Connect(Extract)
+
+PCBtn.MouseButton1Click:Connect(function()
+    SelectorFrame.Visible = false
+    MainFrame.Visible = true
+    KeybindBox.Visible = true
+end)
+
+MobileBtn.MouseButton1Click:Connect(function()
+    SelectorFrame.Visible = false
+    MainFrame.Visible = true
+    MainFrame.Size = UDim2.new(0, 200, 0, 110)
+end)
+
+-- KEYBIND LOGIC (GLOBAL VARIABLE)
+KeybindBox.FocusLost:Connect(function()
+    local input = KeybindBox.Text:upper()
+    if #input == 1 then
+        _G.BrainrotKeybind = Enum.KeyCode[input]
+        KeybindBox.Text = "SET TO: " .. input
+    else
+        _G.BrainrotKeybind = nil
+        KeybindBox.Text = ""
+    end
+end)
+
+UIS.InputBegan:Connect(function(input, processed)
+    if processed then return end
+    -- Checks the global variable _G.BrainrotKeybind
+    if _G.BrainrotKeybind and input.KeyCode == _G.BrainrotKeybind then
+        Extract()
+    end
+end)
